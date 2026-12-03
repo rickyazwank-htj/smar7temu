@@ -1,0 +1,22 @@
+{
+  "name": "SMAR7Temu · Unit Penyeliaan PPP HTJS",
+  "short_name": "SMAR7Temu",
+  "description": "Temujanji dengan ketua penyelia dan daftar masuk pelawat, Unit Penyeliaan Penolong Pegawai Perubatan HTJS.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B0B0D",
+  "theme_color": "#0B0B0D",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Mohon temujanji", "url": "./?page=mohon", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Daftar masuk pelawat", "url": "./?page=masuk", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Papan Ketua", "url": "./?page=ketua", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Paparan TV", "url": "./?page=tv", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

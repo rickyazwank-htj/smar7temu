@@ -42,6 +42,7 @@ const DEFAULTS = [
   ['CUTI', '', 'Tarikh cuti/tutup, pisah koma (cth 2026-12-25,2027-01-01)'],
   ['TUJUAN', 'Perbincangan kerja,Kaunseling / hal peribadi,Cuti / pertukaran syif,Pengesahan dokumen,Lain-lain', 'Pilihan tujuan, pisah dengan koma'],
   ['FONNTE_TOKEN', '', 'Kosong = WhatsApp guna pautan wa.me (ketua tekan Hantar). Isi token Fonnte = WhatsApp dihantar automatik'],
+  ['URL_APP', '', 'Pilihan: pautan app di GitHub Pages (cth https://rickyazwank-htj.github.io/smar7temu/). Jika diisi, QR, noti dan pautan guna alamat ini'],
   ['NTFY_TOPIK', '', 'Noti telefon percuma melalui app ntfy. Diisi automatik oleh setup(). Staf pejabat langgan topik ini dalam app ntfy'],
   ['TELEGRAM_BOT_TOKEN', '', 'Pilihan: token bot Telegram (dari @BotFather) untuk noti ke kumpulan Telegram pejabat'],
   ['TELEGRAM_CHAT_ID', '', 'Pilihan: ID kumpulan Telegram pejabat (cth -1001234567890)'],
@@ -149,7 +150,7 @@ function doGet(e) {
   const p = (e && e.parameter && e.parameter.page) || 'borang';
   const page = ['borang', 'mohon', 'masuk', 'semak', 'ketua', 'tv'].indexOf(p) >= 0 ? p : 'borang';
   const t = HtmlService.createTemplateFromFile('Index');
-  t.boot = JSON.stringify({ page: page, url: ScriptApp.getService().getUrl() });
+  t.boot = JSON.stringify({ page: page, url: appUrl(), exec: ScriptApp.getService().getUrl() });
   return t.evaluate()
     .setTitle('SMAR7Temu · Temujanji')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
@@ -159,6 +160,14 @@ function doGet(e) {
 /* ------------------------------------------------------------------ */
 /* Utiliti                                                             */
 /* ------------------------------------------------------------------ */
+
+/** Alamat app untuk pengguna: GitHub Pages (URL_APP) jika diisi, jika tidak pautan /exec. */
+function appUrl() {
+  let u = '';
+  try { u = String(cfg().URL_APP || '').trim(); } catch (e) { /* belum setup */ }
+  if (/^https:\/\//.test(u)) return u.replace(/[?#].*$/, '').replace(/\/?$/, '/');
+  return ScriptApp.getService().getUrl();
+}
 
 let _cfg = null;
 function cfg() {
@@ -355,7 +364,7 @@ function checkIn(f) {
   if (yes(cfg().NOTI_PELAWAT)) {
     notifyOffice('Pelawat #' + no + ' · ' + d.nama,
       d.tujuan + ' · ' + d.kategori + (d.idTj ? '\nTemujanji ' + d.idTj + (tjNote ? ' (' + tjNote + ')' : '') : '') + (d.catatan ? '\n' + d.catatan : ''),
-      ScriptApp.getService().getUrl() + '?page=ketua', 'door', 'default', false);
+      appUrl() + '?page=ketua', 'door', 'default', false);
   }
   return { no: no, masa: now().time, nama: d.nama, tujuan: d.tujuan, tjNote: tjNote };
 }
@@ -445,7 +454,7 @@ function submitRequest(f) {
   cache.put(rk, String(cnt + 1), 3600);
 
   // Noti kepada ketua
-  const url = ScriptApp.getService().getUrl() + '?page=ketua';
+  const url = appUrl() + '?page=ketua';
   const lines = [
     ['ID', id], ['Nama', d.nama], ['No Staf', d.noStaf || '-'], ['Jawatan / Unit', d.unit || '-'],
     ['Telefon', '+' + d.telefon], ['Tujuan', d.tujuan], ['Butiran', d.butiran || '-'],
@@ -534,7 +543,7 @@ function getDashboard(token) {
     staff: readStaff(),
     statusHdr: STATUS_HDR,
     visitors: readVisitors(400),
-    url: ScriptApp.getService().getUrl()
+    url: appUrl()
   };
 }
 
@@ -709,7 +718,7 @@ function getTvData() {
     freeToday: freeToday,
     visitorsToday: visitorsOn(n.date),
     nextDate: dates.length ? labelDate(dates[0]) : '',
-    url: ScriptApp.getService().getUrl()
+    url: appUrl()
   };
 }
 
@@ -765,7 +774,7 @@ function notifyOffice(title, msg, url, tag, priority, waToo) {
 
 /** Jalankan dari editor untuk uji noti telefon pejabat. */
 function ujiNotiPejabat() {
-  const r = notifyOffice('Ujian SMAR7Temu', 'Noti telefon pejabat berfungsi.', ScriptApp.getService().getUrl() || '', 'white_check_mark', 'default', true);
+  const r = notifyOffice('Ujian SMAR7Temu', 'Noti telefon pejabat berfungsi.', appUrl(), 'white_check_mark', 'default', true);
   console.log(JSON.stringify(r));
   return r;
 }

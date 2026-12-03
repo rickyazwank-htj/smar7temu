@@ -16,6 +16,21 @@ Dibina atas Google Sheet + Google Apps Script.
 | Daftar masuk pelawat | Rekod bilangan dan tujuan, dengan statistik |
 | Paparan TV | Video PPP, kehadiran hari ini, QR, makluman bergerak |
 
+## Buka app
+
+**https://rickyazwank-htj.github.io/smar7temu/**
+
+| Halaman | Pautan |
+|---|---|
+| Laman utama (imbas QR) | `/smar7temu/` |
+| Mohon temujanji | `/smar7temu/?page=mohon` |
+| Daftar masuk pelawat | `/smar7temu/?page=masuk` |
+| Semak status | `/smar7temu/?page=semak` |
+| Papan Ketua | `/smar7temu/?page=ketua` |
+| Paparan TV | `/smar7temu/?page=tv` |
+
+Boleh dipasang sebagai app: Chrome → **Pasang app** / **Tambah ke skrin utama**; iPhone Safari → **Kongsi → Add to Home Screen**.
+
 ## Fail
 
 | Fail | Guna |
@@ -23,6 +38,8 @@ Dibina atas Google Sheet + Google Apps Script.
 | `src/Code.gs` | Backend Apps Script |
 | `src/Index.html` | Semua paparan (borang, ketua, TV) |
 | `src/appsscript.json` | Tetapan projek Apps Script |
+| `index.html` | Halaman GitHub Pages (PWA) yang membuka app Apps Script |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Supaya boleh dipasang sebagai app di telefon |
 
 ## Pasang
 
@@ -31,6 +48,13 @@ Dibina atas Google Sheet + Google Apps Script.
 3. Jalankan `setup()` sekali dan beri kebenaran.
 4. Isi helaian **Tetapan**: `EMEL_KETUA`, tukar `PIN_KETUA`.
 5. **Deploy → New deployment → Web app**, Execute as: *Me*, Access: *Anyone*.
+
+## GitHub Pages
+
+1. Repo → **Settings → Pages** → Source: **Deploy from a branch** → Branch: **main**, folder **/(root)** → **Save**.
+2. Tunggu 1–2 minit. App tersedia di `https://rickyazwank-htj.github.io/smar7temu/`.
+3. Dalam helaian **Tetapan**, isi `URL_APP` = `https://rickyazwank-htj.github.io/smar7temu/` supaya QR, poster, TV, emel dan noti guna pautan ini.
+4. Jika pautan `/exec` Apps Script berubah, kemas kini `EXEC` dalam `index.html`.
 
 ## Noti telefon untuk staf pejabat
 

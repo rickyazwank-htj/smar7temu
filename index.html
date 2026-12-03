@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SMAR7Temu · Unit Penyeliaan PPP HTJS</title>
+<meta name="description" content="Temujanji dengan ketua penyelia dan daftar masuk pelawat, Unit Penyeliaan Penolong Pegawai Perubatan HTJS.">
+<meta name="theme-color" content="#0B0B0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SMAR7Temu">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#0B0B0D;color:#F5F3F0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s}
+  #app.on{opacity:1}
+  #splash{position:fixed;inset:0;display:grid;place-items:center;text-align:center;transition:opacity .35s;background:radial-gradient(60% 50% at 80% 0%,rgba(234,88,12,.35),transparent 70%),#0B0B0D}
+  #splash.off{opacity:0;pointer-events:none}
+  .ic{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;background:linear-gradient(135deg,#C2410C,#EA580C 38%,#F97316 72%,#FDBA74 130%);display:grid;place-items:center;box-shadow:0 18px 40px -14px rgba(249,115,22,.8);animation:p 1.6s ease-in-out infinite}
+  .ic svg{width:60px;height:60px}
+  .wm{font-weight:800;font-size:28px;letter-spacing:-.03em}.wm b{color:#F97316}
+  .sub{margin-top:6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#A8A29E;font-weight:700}
+  .msg{margin-top:22px;font-size:14px;color:#A8A29E;min-height:1.4em}
+  .msg a{color:#FDBA74}
+  @keyframes p{50%{transform:scale(1.06)}}
+  @media (prefers-reduced-motion:reduce){.ic{animation:none}}
+  #inst{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;gap:8px;align-items:center;background:#17171B;border:1px solid #2A2A30;border-radius:14px;padding:8px 8px 8px 14px;font-size:14px;box-shadow:0 14px 34px -12px rgba(0,0,0,.8);z-index:5}
+  #inst button{border:0;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:14px}
+  #inst .y{background:#F97316;color:#fff}#inst .n{background:transparent;color:#A8A29E}
+</style>
+</head>
+<body>
+<div id="splash" role="status">
+  <div>
+    <div class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="21" stroke="#fff" stroke-width="4.5" fill="none"/><path d="M22.5 22.5h19L29.5 46" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+    <div class="wm">SMAR<b>7</b>Temu</div>
+    <div class="sub">Unit Penyeliaan PPP · HTJS</div>
+    <div class="msg" id="msg">Memuatkan…</div>
+  </div>
+</div>
+<iframe id="app" title="SMAR7Temu" allow="clipboard-write; fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<div id="inst"><span>Pasang SMAR7Temu di telefon?</span><button class="y" id="iy">Pasang</button><button class="n" id="in" aria-label="Tutup">✕</button></div>
+<script>
+  /* Pautan web app Apps Script (Deploy → Manage deployments → Web app). Tukar di sini jika pautan berubah. */
+  const EXEC = 'https://script.google.com/macros/s/AKfycbwDuC04Wd-alSM00F5Ou63ujMWqmfRSHYJJmT5FVmSOQNjsADCjbihZtKYsGN9inW77vw/exec';
+  const PAGES = ['borang', 'mohon', 'masuk', 'semak', 'ketua', 'tv'];
+  const q = new URLSearchParams(location.search);
+  const page = PAGES.indexOf(q.get('page')) > -1 ? q.get('page') : '';
+  const f = document.getElementById('app'), sp = document.getElementById('splash'), msg = document.getElementById('msg');
+  const src = EXEC + (page ? '?page=' + page : '');
+  if (page === 'tv') document.title = 'SMAR7Temu · TV';
+  if (page === 'ketua') document.title = 'Papan Ketua · SMAR7Temu';
+  f.onload = () => { f.classList.add('on'); sp.classList.add('off'); };
+  f.src = src;
+  setTimeout(() => { if (!f.classList.contains('on')) msg.innerHTML = 'Lambat dimuatkan. <a href="' + src + '">Buka terus</a>'; }, 12000);
+  if (!navigator.onLine) msg.textContent = 'Tiada sambungan internet. Sila cuba lagi.';
+  addEventListener('online', () => { if (!f.classList.contains('on')) f.src = src; });
+
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  let ev; const box = document.getElementById('inst');
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); ev = e;
+    if (page !== 'tv' && !localStorage.getItem('s7t_noinst')) box.style.display = 'flex';
+  });
+  document.getElementById('iy').onclick = async () => { box.style.display = 'none'; if (ev) { ev.prompt(); await ev.userChoice; ev = null; } };
+  document.getElementById('in').onclick = () => { box.style.display = 'none'; try { localStorage.setItem('s7t_noinst', '1'); } catch (e) {} };
+  addEventListener('appinstalled', () => { box.style.display = 'none'; });
+</script>
+</body>
+</html>
