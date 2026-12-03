@@ -15,7 +15,7 @@
 <base target="_top">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0B0B0D; --card:#17171B; --ink:#F5F3F0; --ink2:#C9C3BC; --muted:#8E8780; --line:#2A2A31; --line2:#1F1F25;
@@ -547,6 +547,21 @@ body.tv.moving{cursor:default} body.tv.moving .fsbtn{opacity:1}
 .tvh .clock .hj{font-size:calc(.85*var(--u));color:#FDBA74;font-weight:700;margin:0;line-height:1.2}
 @keyframes blink{50%{opacity:.25}}
 
+
+/* Jalur selawat */
+.selawat{position:relative;z-index:30;overflow:hidden;height:46px;display:flex;align-items:center;background:linear-gradient(90deg,#1A0E06,#2A1407 30%,#3A1A08 50%,#2A1407 70%,#1A0E06);border-bottom:1px solid rgba(249,115,22,.35);box-shadow:0 1px 0 rgba(0,0,0,.4),inset 0 -12px 24px -18px rgba(249,115,22,.45);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.sw-t{display:flex;width:max-content;animation:swmq 38s linear infinite}
+.selawat:hover .sw-t{animation-play-state:paused}
+.sw-g{display:flex;flex:none}
+.sw-i{display:inline-flex;align-items:center;gap:18px;padding-right:18px;white-space:nowrap}
+.sw-i b{font-size:13.5px;font-weight:700;color:#FED7AA;letter-spacing:.01em}
+.sw-ar{font-family:'Amiri',serif;font-size:21px;font-weight:700;line-height:1.9;padding-top:2px;color:#FDBA74;text-shadow:0 0 14px rgba(249,115,22,.45);unicode-bidi:isolate}
+.sw-dot{color:#F97316;font-size:11px;opacity:.9}
+@keyframes swmq{to{transform:translateX(-50%)}}
+body.tv .selawat{display:none}
+@media (max-width:600px){.selawat{height:42px}.sw-i b{font-size:12.5px}.sw-ar{font-size:18px}.sw-t{animation-duration:30s}}
+@media (min-width:1000px){.wrap:has(>.hero)>.hero{top:56px;min-height:calc(100vh - 104px)}}
+
 /* Tab kehadiran (ketua) */
 .att-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
 .pk{padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -682,6 +697,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) sepia(1) sa
 </style>
 </head>
 <body>
+<div class="selawat" role="marquee" aria-label="Sudahkah anda berselawat hari ini? اللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى اٰلِ سَيِّدِنَا مُحَمَّدٍ"><div class="sw-t"><div class="sw-g"><span class="sw-i"><b>Sudahkah anda berselawat hari ini?</b><span class="sw-ar" dir="rtl" lang="ar">اللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى اٰلِ سَيِّدِنَا مُحَمَّدٍ</span><span class="sw-dot">✦</span></span><span class="sw-i"><b>Sudahkah anda berselawat hari ini?</b><span class="sw-ar" dir="rtl" lang="ar">اللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى اٰلِ سَيِّدِنَا مُحَمَّدٍ</span><span class="sw-dot">✦</span></span><span class="sw-i"><b>Sudahkah anda berselawat hari ini?</b><span class="sw-ar" dir="rtl" lang="ar">اللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى اٰلِ سَيِّدِنَا مُحَمَّدٍ</span><span class="sw-dot">✦</span></span></div><div class="sw-g" aria-hidden="true"><span class="sw-i"><b>Sudahkah anda berselawat hari ini?</b><span class="sw-ar" dir="rtl" lang="ar">اللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى اٰلِ سَيِّدِنَا مُحَمَّدٍ</span><span class="sw-dot">✦</span></span><span class="sw-i"><b>Sudahkah anda berselawat hari ini?</b><span class="sw-ar" dir="rtl" lang="ar">اللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى اٰلِ سَيِّدِنَا مُحَمَّدٍ</span><span class="sw-dot">✦</span></span><span class="sw-i"><b>Sudahkah anda berselawat hari ini?</b><span class="sw-ar" dir="rtl" lang="ar">اللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى اٰلِ سَيِّدِنَا مُحَمَّدٍ</span><span class="sw-dot">✦</span></span></div></div></div>
 <div id="app"><div class="loading"><div><div class="spin"></div>Memuatkan…</div></div></div>
 <div class="scrim" id="scrim" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
