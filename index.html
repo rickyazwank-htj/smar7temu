@@ -252,6 +252,7 @@ textarea.in{min-height:88px;resize:vertical}
 .loginbg{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(600px 400px at 85% -10%,rgba(249,115,22,.35),transparent),radial-gradient(500px 400px at -10% 110%,rgba(253,186,116,.3),transparent),var(--bg)}
 .login .logo{margin:0 auto 16px;width:54px;height:54px;border-radius:17px;background:var(--grad);color:#fff;border:0;box-shadow:var(--sh2)}
 .login .logo svg{width:26px;height:26px}
+.lf{display:block;text-align:left;margin-bottom:10px}.lf span{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:6px}
 .pin{font-family:'JetBrains Mono';font-size:26px;letter-spacing:.5em;text-align:center;padding-left:.5em!important}
 .fade{animation:fade .35s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -400,6 +401,25 @@ body.tv.moving{cursor:default} body.tv.moving .fsbtn{opacity:1}
 .tick .meta{max-width:30%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .vid .ph>div{max-width:80%;max-height:80%;overflow:hidden}
 .vid .ph h2{max-width:none;overflow-wrap:anywhere}
+
+
+.kl{display:block;text-align:center;margin:18px 0 4px;font-size:13.5px;color:var(--muted);text-decoration:none}.kl b{color:var(--pri)}.kl:hover b{text-decoration:underline}
+/* ===== Paparan PC (skrin lebar): panel jenama kiri, kandungan kanan ===== */
+.hero-lk{display:none}
+@media (min-width:1000px){
+  body:not(.tv){background:radial-gradient(900px 600px at 100% -10%,rgba(234,88,12,.16),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(194,65,12,.12),transparent 60%),var(--bg);background-attachment:fixed}
+  .wrap:has(>.hero){max-width:1240px;display:grid;grid-template-columns:minmax(380px,440px) minmax(0,1fr);column-gap:48px;align-items:start;padding:32px 40px 48px}
+  .wrap:has(>.hero)>.hero{grid-column:1;grid-row:1/span 30;margin:0;border-radius:28px;padding:36px 34px;position:sticky;top:32px;min-height:calc(100vh - 64px);box-sizing:border-box;display:flex;flex-direction:column}
+  .wrap:has(>.hero)>.hero h1{font-size:38px;max-width:none}
+  .wrap:has(>.hero)>.hero .sub{font-size:15.5px}
+  .wrap:has(>.hero)>.hero .hero-lk{display:block;margin-top:auto;padding-top:28px}
+  .wrap:has(>.hero)>.hero .hero-lk .lk{margin:0 auto;font-size:11px}
+  .wrap:has(>.hero)>.hero .tag{align-self:flex-start}
+  .wrap:has(>.hero)>:not(.hero){grid-column:2;min-width:0;max-width:720px}
+  .wrap:has(>.hero) .lift{margin-top:0}
+  .wrap:has(>.hero) .submitbar{margin:6px 0 0;border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0}
+  .wrap:has(>.hero) .choice{padding:24px}
+}
 
 /* Tab kehadiran (ketua) */
 .att-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
@@ -582,7 +602,7 @@ function emblem(){ return `<img class="ppp-em" src="${PPP_EMBLEM}" alt="Logo Pem
 function logoKotak(sz){ return `<div class="lk ${sz||''}" role="img" aria-label="Logo SMAR7Temu, Pembantu Perubatan Malaysia, Unit Penyeliaan PPP HTJS"><div class="lb"><img class="em" src="${PPP_EMBLEM}" alt=""><div class="dv"></div><div class="lu"><div class="ic">${J7}</div><div class="wm">SMAR<b>7</b>Temu</div></div></div><div class="st">Unit Penyeliaan PPP · HTJS</div></div>`; }
 const AVC = ['#EA580C','#F97316','#C2410C','#D97706','#B45309','#9A3412','#FB923C'];
 function avatar(n){ const p = String(n||'?').trim().split(/\s+/); const ini = (p[0][0] + (p[1] && !/^(bin|bt|binti|a\/l|a\/p)$/i.test(p[1]) ? p[1][0] : (p[2]||'')[0]||'')).toUpperCase(); let h=0; for(const c of String(n)) h=(h*31+c.charCodeAt(0))>>>0; return `<div class="av" style="background:${AVC[h%AVC.length]}">${esc(ini)}</div>`; }
-function hero(eyebrow, title, sub){ return `<header class="hero"><div class="grid"></div><div class="glow"></div><div class="row"><div class="logo">${J7}</div><div class="brand">${WM} <span>· Temujanji</span></div>${emblem()}</div><div class="tag"><i></i>${esc(eyebrow)}</div><h1>${esc(title)}</h1>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</header>`; }
+function hero(eyebrow, title, sub){ return `<header class="hero"><div class="grid"></div><div class="glow"></div><div class="row"><div class="logo">${J7}</div><div class="brand">${WM} <span>· Temujanji</span></div>${emblem()}</div><div class="tag"><i></i>${esc(eyebrow)}</div><h1>${esc(title)}</h1>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}<div class="hero-lk">${logoKotak('sm')}</div></header>`; }
 function toast(msg, err){
   const t = $('#toast'); t.textContent = msg; t.className = 'on' + (err ? ' err' : '');
   clearTimeout(toast._t); toast._t = setTimeout(() => t.className = '', 3800);
@@ -610,6 +630,7 @@ async function viewHome(){
       <button class="card choice" onclick="viewMasuk()"><div class="ci" style="background:linear-gradient(135deg,#C2410C,#FED7AA)">${ICON_DOOR}</div><div><h3>Saya datang sekarang</h3><p>Daftar masuk ke pejabat · 10 saat</p></div><div class="ar">›</div></button>
       <button class="card choice" onclick="go('mohon')"><div class="ci" style="background:var(--grad)">${ICON.cal}</div><div><h3>Mohon temujanji</h3><p>Pilih tarikh & masa dengan ${esc(c.ketua)}</p></div><div class="ar">›</div></button>
       <button class="card choice" onclick="go('semak')"><div class="ci" style="background:linear-gradient(135deg,#9A3412,#FB923C)">${ICON_SEARCH}</div><div><h3>Semak status temujanji</h3><p>Guna ID tiket anda</p></div><div class="ar">›</div></button>
+    <a class="kl" href="?page=ketua">Anggota Unit PPP? <b>Log masuk Papan Unit →</b></a>
     </div></div>`;
 }
 
@@ -846,18 +867,26 @@ function viewLogin(){
   app.innerHTML = `
   <div class="loginbg"><div class="card login fade">
     ${logoKotak('sm')}
-    <div class="eyebrow">Papan Ketua</div><h2 style="font-size:22px;margin:4px 0 6px">Log masuk ketua penyelia</h2><p class="muted" style="margin:0 0 20px;font-size:14px">Masukkan PIN untuk mengurus temujanji</p>
-    <input class="in pin" id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN" placeholder="••••">
+    <div class="eyebrow">Papan Unit PPP</div><h2 style="font-size:22px;margin:4px 0 6px">Log masuk anggota unit</h2><p class="muted" style="margin:0 0 18px;font-size:14px">Guna No Staf dan PIN anda sendiri</p>
+    <label class="f lf"><span>No Staf</span><input class="in" id="noStaf" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="cth: 123456"></label>
+    <label class="f lf"><span>PIN</span><input class="in pin" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••"></label>
     <button class="btn terra" id="lbtn" style="width:100%;margin-top:12px">Masuk</button>
   </div></div>`;
   const doLogin = async () => {
     const b = $('#lbtn'); busy(b, true);
-    try { K.token = await call('ketuaLogin', $('#pin').value); store.set('s7t_tok', K.token); loadKetua(); }
+    const ns = $('#noStaf').value.trim();
+    try {
+      K.token = await call('ketuaLogin', $('#pin').value, ns); store.set('s7t_tok', K.token);
+      try { localStorage.setItem('s7t_nostaf', ns); } catch(e){}
+      loadKetua();
+    }
     catch(e){ busy(b, false); toast(e.message, true); }
   };
   $('#lbtn').onclick = doLogin;
   $('#pin').onkeydown = e => { if(e.key === 'Enter') doLogin(); };
-  $('#pin').focus();
+  $('#noStaf').onkeydown = e => { if(e.key === 'Enter') $('#pin').focus(); };
+  let ns = ''; try { ns = localStorage.getItem('s7t_nostaf') || ''; } catch(e){}
+  $('#noStaf').value = ns; (ns ? $('#pin') : $('#noStaf')).focus();
 }
 
 async function loadKetua(silent){
@@ -867,7 +896,7 @@ async function loadKetua(silent){
     const pend = d.rows.filter(r => r.status === 'Menunggu').length;
     if(silent && K.lastPending !== null && pend > K.lastPending) toast('🔔 ' + (pend - K.lastPending) + ' permohonan baharu');
     K.lastPending = pend; K.data = d;
-    document.title = (pend ? '(' + pend + ') ' : '') + 'Papan Ketua · SMAR7Temu';
+    document.title = (pend ? '(' + pend + ') ' : '') + 'Papan Unit · SMAR7Temu';
     const typing = document.activeElement && ['q','st'].indexOf(document.activeElement.id) >= 0;
     if(!silent || (!$('#scrim').classList.contains('on') && !typing)) renderKetua();
     clearInterval(K.timer); K.timer = setInterval(() => loadKetua(true), 60000);
@@ -888,13 +917,13 @@ function renderKetua(){
   app.innerHTML = `
   <div class="topbar"><div class="in">
     ${emblem()}<div class="logo">${J7}</div>
-    <div><div class="t1">SMAR7Temu · Papan Ketua</div><h1>${esc(d.unit)}</h1></div>
+    <div><div class="t1">SMAR7Temu · Papan Unit PPP</div><h1>${esc(d.unit)}</h1></div>
     <div class="sp"></div>
     <button class="btn ghost sm" onclick="loadKetua()">Muat semula</button>
     <button class="btn ghost sm" onclick="logout()">Keluar</button>
   </div></div>
   <div class="wrap wide">
-    <div class="greet"><h2>${greet()}, ${esc(d.ketua)}</h2><p>${pend.length ? `Ada <b>${pend.length}</b> permohonan menunggu keputusan anda.` : 'Semua permohonan sudah diuruskan. 🎉'}</p></div>
+    <div class="greet"><h2>${greet()}, ${esc(d.me || d.ketua)}</h2><p>${pend.length ? `Ada <b>${pend.length}</b> permohonan menunggu keputusan.` : 'Semua permohonan sudah diuruskan. 🎉'}</p></div>
     <div class="stats">
       <div class="card stat ${pend.length ? 'hot' : ''}"><div class="ic" style="background:#2D230B;color:#FBBF24">${ICON.clock}</div><div class="n">${pend.length}</div><div class="l">Menunggu keputusan</div></div>
       <div class="card stat"><div class="ic" style="background:#2A1A0D;color:var(--pri)">${ICON.today}</div><div class="n">${todayOk.length}</div><div class="l">Temujanji hari ini</div></div>
@@ -1121,7 +1150,7 @@ function openDecide(id){
         <label class="f"><span>Tarikh</span><input class="in" type="date" id="mTarikh" value="${esc(r.effDate)}"></label>
         <label class="f"><span>Masa</span><select class="in mono" id="mMasa">${slotOptions(r.effDate, r.effTime)}</select></label>
       </div>
-      <label class="f"><span>Catatan kepada staf (pilihan)</span><textarea class="in" id="mNota" placeholder="cth: Sila bawa salinan borang cuti">${esc(r.catatan)}</textarea></label>` : (r.catatan ? `<div class="note">${esc(r.catatan)}</div>` : '')}
+      <label class="f"><span>Catatan kepada staf (pilihan)</span><textarea class="in" id="mNota" placeholder="cth: Sila bawa salinan borang cuti">${esc(r.catatan)}</textarea></label>` : (r.catatan ? `<div class="note">${esc(r.catatan)}</div>` : '')}${r.diurus ? `<p class="muted" style="font-size:12.5px;margin:10px 0 0">Diurus oleh <b>${esc(r.diurus)}</b>${r.dikemaskini ? ' · ' + esc(r.dikemaskini) : ''}</p>` : ''}
     </div>
     <div class="sf">
       ${open ? `<button class="btn rose" id="bTolak">Tolak</button><button class="btn sage" id="bSah">${r.status === 'Disahkan' ? 'Kemas kini & maklum' : 'Sahkan & maklum staf'}</button>` : ''}
