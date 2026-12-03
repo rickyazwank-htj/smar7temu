@@ -16,7 +16,7 @@
   "shortcuts": [
     { "name": "Mohon temujanji", "url": "./?page=mohon", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Daftar masuk pelawat", "url": "./?page=masuk", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Papan Ketua", "url": "./?page=ketua", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Papan Unit PPP", "url": "./?page=ketua", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Paparan TV", "url": "./?page=tv", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
