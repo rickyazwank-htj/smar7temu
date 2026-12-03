@@ -52,11 +52,25 @@
   const src = EXEC + (page ? '?page=' + page : '');
   if (page === 'tv') document.title = 'SMAR7Temu · TV';
   if (page === 'ketua') document.title = 'Papan Ketua · SMAR7Temu';
-  f.onload = () => { f.classList.add('on'); sp.classList.add('off'); };
-  f.src = src;
-  setTimeout(() => { if (!f.classList.contains('on')) msg.innerHTML = 'Lambat dimuatkan. <a href="' + src + '">Buka terus</a>'; }, 12000);
+  /* App dalam iframe menghantar mesej 'sedia'. Jika pelayar menyekat app Google dalam laman lain
+     (cth Safari iPhone, atau kuki pihak ketiga disekat), terus buka app di tetingkap penuh. */
+  let ready = false;
+  const show = () => { ready = true; f.classList.add('on'); sp.classList.add('off'); try { sessionStorage.removeItem('s7t_try'); } catch (e) {} };
+  addEventListener('message', e => {
+    if (e.data && e.data.smar7temu === 'sedia' && /(^|\.)google(usercontent)?\.com$/.test(new URL(e.origin).hostname)) show();
+  });
+  const direct = () => { try { localStorage.setItem('s7t_direct', '1'); } catch (e) {} location.replace(src); };
+  let preferDirect = false; try { preferDirect = localStorage.getItem('s7t_direct') === '1'; } catch (e) {}
+  if (preferDirect) {
+    msg.textContent = 'Membuka app…';
+    location.replace(src);
+  } else {
+    f.src = src;
+    setTimeout(() => { if (!ready) { msg.innerHTML = 'Membuka app dalam tetingkap penuh… <a href="' + src + '">Tekan di sini</a> jika tidak berubah.'; } }, 6000);
+    setTimeout(() => { if (!ready) direct(); }, 9000);
+  }
   if (!navigator.onLine) msg.textContent = 'Tiada sambungan internet. Sila cuba lagi.';
-  addEventListener('online', () => { if (!f.classList.contains('on')) f.src = src; });
+  addEventListener('online', () => { if (!ready && f.src) f.src = src; });
 
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   let ev; const box = document.getElementById('inst');
