@@ -844,6 +844,10 @@ html,body{background:radial-gradient(1100px 700px at 0% -10%,rgba(37,99,235,.28)
 .seg2.mf{display:flex;width:max-content;max-width:100%;margin:0 0 14px}
 @media (max-width:700px){.seg2.mf{width:100%}.seg2.mf button{flex:1}}
 
+
+.ntest{margin:-6px 0 14px;text-align:right}
+#toast{max-width:min(92vw,560px);white-space:normal;text-align:center}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
   body{background:var(--card)}
@@ -1181,7 +1185,7 @@ function viewLogin(){
   <div class="loginbg"><div class="card login fade">
     ${logoKotak('sm')}
     <div class="eyebrow">Papan Unit PPP</div><h2 style="font-size:22px;margin:4px 0 6px">Log masuk anggota unit</h2><p class="muted" style="margin:0 0 18px;font-size:14px">Guna ID dan PIN anda</p>
-    <label class="f lf"><span>ID</span><input class="in" id="noStaf" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="ID anda"></label>
+    <label class="f lf"><span>ID</span><input class="in" id="noStaf" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ID anda"></label>
     <label class="f lf"><span>PIN</span><input class="in pin" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••"></label>
     <button class="btn terra" id="lbtn" style="width:100%;margin-top:12px">Masuk</button>
   </div></div>`;
@@ -1207,6 +1211,14 @@ async function loadKetua(silent){
   if(!K.token) return viewLogin();
   try {
     const d = await call('getDashboard', K.token);
+    applyKetua(d, silent);
+  } catch(e){
+    if(/SESI_TAMAT/.test(e.message)){ store.del('s7t_tok'); K.token = null; viewLogin(); toast('Sesi tamat. Sila masuk semula.'); }
+    else if(!silent) { app.innerHTML = '<div class="wrap"><div class="card empty">' + esc(e.message) + '</div></div>'; }
+  }
+}
+function applyKetua(d, silent){
+  {
     const pendR = d.rows.filter(r => r.status === 'Menunggu'), pend = pendR.length;
     if(silent && K.pendIds){
       const baru = pendR.filter(r => !K.pendIds.has(r.id));
@@ -1220,11 +1232,8 @@ async function loadKetua(silent){
     document.title = (pend ? '(' + pend + ') ' : '') + 'Papan Unit · SMAR7Temu';
     const typing = document.activeElement && ['q','st'].indexOf(document.activeElement.id) >= 0;
     if(!silent || (!$('#scrim').classList.contains('on') && !typing)) { renderKetua(); if(silent) noAnimate(app); }
-    clearInterval(K.timer); K.timer = setInterval(pollKetua, 10000);       // semak perubahan setiap 10 saat
+    clearInterval(K.timer); K.timer = setInterval(pollKetua, 5000);        // semak perubahan setiap 5 saat
     clearInterval(K.full); K.full = setInterval(() => loadKetua(true), 300000); // muat penuh setiap 5 minit
-  } catch(e){
-    if(/SESI_TAMAT/.test(e.message)){ store.del('s7t_tok'); K.token = null; viewLogin(); toast('Sesi tamat. Sila masuk semula.'); }
-    else if(!silent) { app.innerHTML = '<div class="wrap"><div class="card empty">' + esc(e.message) + '</div></div>'; }
   }
 }
 
@@ -1268,31 +1277,68 @@ function greet(){ const h = Number((K.data.nowTime||'09:00').slice(0,2)); return
 function logout(){ store.del('s7t_tok'); K.token = null; clearInterval(K.timer); clearInterval(K.full); viewLogin(); }
 async function pollTv(){
   if(TV.polling) return; TV.polling = true;
-  try { const v = await call('getVersi'); if(v && v !== TV.ver) await loadTv(); } catch(e){}
+  try {
+    if(TV.noVersi){ await loadTv(); }
+    else { const d = await call('pollTv', TV.ver || ''); if(d && !d.same) await loadTv(d); }
+  } catch(e){ if(/tidak sah/i.test(e.message)) TV.noVersi = true; }
   TV.polling = false;
 }
 /* Semakan ringan: hanya muat semula data penuh bila ada perubahan di Google Sheet */
 async function pollKetua(){
   if(document.hidden || !K.token || K.polling) return;
   K.polling = true;
-  try { const v = await call('getVersi'); if(v && v !== K.ver) await loadKetua(true); } catch(e){}
+  try {
+    if(K.noVersi){ if(Date.now() - (K.lastFull || 0) > 20000){ K.lastFull = Date.now(); await loadKetua(true); } }
+    else {
+      const d = await call('pollDashboard', K.token, K.ver || '');
+      K.versiOk = true;
+      if(d && !d.same) applyKetua(d, true);
+    }
+  } catch(e){
+    if(/tidak sah/i.test(e.message)){ K.noVersi = true; K.lastFull = Date.now(); await loadKetua(true); } // Code.gs lama
+    else if(/SESI_TAMAT/.test(e.message)){ store.del('s7t_tok'); K.token = null; viewLogin(); toast('Sesi tamat. Sila masuk semula.'); }
+  }
   K.polling = false;
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ if(BOOT.page === 'ketua' && K.data) pollKetua(); if(BOOT.page === 'tv' && TV.d) pollTv(); } });
 /* Bunyi & getaran untuk permohonan baharu */
+function dingWav(){
+  if(K.wav) return K.wav;
+  const sr = 22050, dur = .9, n = Math.floor(sr * dur), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, t) => { for(let k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); };
+  w(0,'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
+  for(let k = 0; k < n; k++){
+    const t = k / sr, f = t < .42 ? 988 : 784, t0 = t < .42 ? t : t - .42;
+    const env = Math.min(1, t0 * 60) * Math.exp(-t0 * 6.5);
+    v.setInt16(44 + k * 2, Math.max(-1, Math.min(1, env * (.7 * Math.sin(2 * Math.PI * f * t) + .25 * Math.sin(4 * Math.PI * f * t)))) * 26000, true);
+  }
+  return K.wav = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
 function dingDong(){
-  try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch(e){}
+  try { navigator.vibrate && navigator.vibrate([150, 80, 150]); } catch(e){}
   try {
-    const ac = K.ac || (K.ac = new (window.AudioContext || window.webkitAudioContext)());
-    [[880, 0], [660, .18]].forEach(([f, t]) => {
+    const a = K.au || (K.au = new Audio(dingWav())); a.muted = false; a.volume = 1; a.currentTime = 0;
+    const p = a.play(); if(p && p.catch) p.catch(webDing);
+  } catch(e){ webDing(); }
+}
+function webDing(){
+  try {
+    const ac = K.ac || (K.ac = new (window.AudioContext || window.webkitAudioContext)()); if(ac.state === 'suspended') ac.resume();
+    [[988, 0], [784, .42]].forEach(([f, t]) => {
       const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(.0001, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, ac.currentTime + t + .02);
-      g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t + .35); o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .4);
+      g.gain.setValueAtTime(.0001, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.5, ac.currentTime + t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t + .45); o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .5);
     });
   } catch(e){}
 }
-/* Benarkan bunyi selepas sentuhan pertama (peraturan pelayar) */
-addEventListener('pointerdown', () => { try { if(!K.ac) K.ac = new (window.AudioContext || window.webkitAudioContext)(); if(K.ac.state === 'suspended') K.ac.resume(); } catch(e){} }, { once: false, passive: true });
+/* Pelayar hanya benarkan bunyi selepas sentuhan: buka kunci bunyi pada sentuhan pertama */
+function unlockAudio(){
+  if(K.audioOk) return;
+  try { const a = K.au || (K.au = new Audio(dingWav())); a.muted = true; const p = a.play(); if(p && p.then) p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; K.audioOk = true; }).catch(() => {}); } catch(e){}
+  try { if(!K.ac) K.ac = new (window.AudioContext || window.webkitAudioContext)(); if(K.ac.state === 'suspended') K.ac.resume(); } catch(e){}
+}
+['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlockAudio, { passive: true }));
 
 const jw = r => (r && r.jumpa) || (K.data && K.data.ketua) || '';
 function clashCount(r){
@@ -1723,14 +1769,14 @@ function viewTv(){
   };
   tick(); setInterval(() => { tick(); drawSolat(); }, 1000);
   let mt; document.addEventListener('mousemove', () => { document.body.classList.add('moving'); clearTimeout(mt); mt = setTimeout(() => document.body.classList.remove('moving'), 2500); });
-  loadTv(); setInterval(pollTv, 15000); setInterval(loadTv, 600000);
+  loadTv(); setInterval(pollTv, 8000); setInterval(() => loadTv(), 600000);
   setInterval(() => { if(TV.d && TV.d.staff.length > TV.per){ TV.page++; drawStaff(); } }, 9000);
   setTimeout(() => location.reload(), 6 * 3600 * 1000); // segar semula setiap 6 jam
 }
 function tvFull(){ const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el); }
-async function loadTv(){
+async function loadTv(pre){
   try {
-    const d = await call('getTvData'); TV.d = d; TV.ver = d.versi || TV.ver;
+    const d = pre || await call('getTvData'); TV.d = d; TV.ver = d.versi || TV.ver;
     $('#tvUnit').textContent = d.unit; $('#tvTajuk').textContent = d.tajuk;
     $('#tvQr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=0&ecc=H&color=0B2540&data=' + encodeURIComponent(d.url);
     $('#tvFree').textContent = d.freeToday ? d.freeToday + ' slot kosong hari ini' : (d.nextDate ? 'Slot seterusnya: ' + d.nextDate : 'Temujanji ditutup buat sementara');
@@ -1830,7 +1876,7 @@ function notiOk(){ return 'Notification' in window && Notification.permission ==
 function notiCard(){
   const ntfy = K.data && K.data.ntfy;
   const ntfyLink = ntfy ? (/android/i.test(navigator.userAgent) ? 'ntfy://ntfy.sh/' + encodeURIComponent(ntfy) : 'https://ntfy.sh/' + encodeURIComponent(ntfy)) : '';
-  if(notiOk() && (!ntfy || lsGet('s7t_ntfy_ok'))) return '';
+  if(notiOk() && (!ntfy || lsGet('s7t_ntfy_ok'))) return `<div class="ntest"><button class="lnk" onclick="ujiNoti()">🔔 Uji bunyi & noti</button></div>`;
   const blocked = 'Notification' in window && Notification.permission === 'denied';
   return `<div class="card ncard" id="ncard">
     <div class="nci">🔔</div>
@@ -1839,8 +1885,17 @@ function notiCard(){
     <div class="ncb">
       ${!notiOk() && !blocked && 'Notification' in window ? `<button class="btn terra sm" onclick="askNoti()">Hidupkan</button>` : ''}
       ${ntfy ? `<a class="btn ghost sm" href="${esc(ntfyLink)}" target="_blank" rel="noopener" onclick="lsSet('s7t_ntfy_ok','1')">Noti bila app ditutup (ntfy)</a>` : ''}
+      <button class="btn ghost sm" onclick="ujiNoti()">Uji bunyi & noti</button>
       ${notiOk() ? `<button class="btn ghost sm" onclick="lsSet('s7t_ntfy_ok','1');document.getElementById('ncard').remove()">Tutup</button>` : ''}
     </div></div>`;
+}
+async function ujiNoti(){
+  unlockAudio(); dingDong();
+  if(notiOk()) showNoti('Ujian SMAR7Temu', 'Beginilah rupa noti bila ada permohonan baharu.', 'ujian');
+  let srv = '…';
+  try { await call('getVersi'); srv = 'OK'; } catch(e){ srv = /tidak sah/i.test(e.message) ? 'Code.gs LAMA – sila deploy Code.gs terbaru' : 'tiada sambungan'; }
+  const izin = !('Notification' in window) ? 'tidak disokong' : Notification.permission === 'granted' ? 'dibenarkan' : Notification.permission === 'denied' ? 'DISEKAT' : 'belum dihidupkan';
+  toast('Bunyi dimainkan · Noti: ' + izin + ' · Semakan pantas: ' + srv, srv !== 'OK' || izin !== 'dibenarkan');
 }
 async function askNoti(){
   try {
@@ -1852,7 +1907,7 @@ async function askNoti(){
 }
 async function showNoti(title, body, tag){
   if(!notiOk()) return;
-  const opt = { body, tag: tag || 'smar7temu', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', vibrate: [120, 80, 120], data: { url: './?page=ketua' } };
+  const opt = { body, tag: tag || 'smar7temu', renotify: true, silent: false, requireInteraction: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', vibrate: [120, 80, 120], data: { url: './?page=ketua' } };
   try { const reg = await navigator.serviceWorker.getRegistration(); if(reg) return reg.showNotification(title, opt); } catch(e){}
   try { new Notification(title, opt); } catch(e){}
 }
