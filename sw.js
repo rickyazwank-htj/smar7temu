@@ -1,7 +1,7 @@
 /* SMAR7Temu: simpan kulit app supaya boleh dibuka cepat & dipasang. Data sentiasa terus dari Apps Script. */
 /* OneSignal: noti push walaupun app ditutup */
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
-const CACHE = 'smar7temu-v24';
+const CACHE = 'smar7temu-v26';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
