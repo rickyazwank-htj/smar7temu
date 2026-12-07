@@ -856,6 +856,10 @@ html,body{background:radial-gradient(1100px 700px at 0% -10%,rgba(37,99,235,.28)
   .poster{position:absolute;left:0;right:0;top:20px;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .noprint{display:none}
 }
+.osdiag{padding:4px 2px;font-size:13px}.osdiag .odh{font-weight:700;margin-bottom:6px}.osdiag .odr{display:grid;grid-template-columns:22px 150px 1fr;gap:6px;padding:3px 0;align-items:start}.osdiag em{font-style:normal;opacity:.8;word-break:break-word}@media(max-width:480px){.osdiag .odr{grid-template-columns:22px 1fr}.osdiag em{grid-column:2}}
+.day.away{opacity:.55;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(249,115,22,.10) 6px 12px)}.day .d4{font-size:9px;font-weight:700;color:var(--terra,#F97316);text-transform:uppercase;letter-spacing:.02em;margin-top:2px}
+.chip .jwx{display:block;font-style:normal;font-size:10px;font-weight:700;color:#F97316;margin-top:1px}
+.awaybox{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;border:1px solid rgba(249,115,22,.45);background:rgba(249,115,22,.08);font-size:14px}.awaybox span{opacity:.85;font-size:13px}
 </style>
 </head>
 <body>
@@ -1053,12 +1057,36 @@ async function viewBorang(){
   if(jc) jc.onclick = e => {
     const b = e.target.closest('.chip'); if(!b) return;
     document.querySelectorAll('#jumpaChips .chip').forEach(x => x.classList.toggle('on', x === b));
-    F.jumpa = b.dataset.v; if(F.date) pickDate(F.date); else refreshSummary();
+    F.jumpa = b.dataset.v; markDays(); if(F.date) pickDate(F.date); else refreshSummary();
   };
   const days = $('#days');
+  markDays();
   if(days) days.onclick = e => { const b = e.target.closest('.day'); if(b) pickDate(b.dataset.iso); };
   ['nama','telefon'].forEach(id => $('#'+id).addEventListener('input', refreshSummary));
   $('#hantar').onclick = submitBorang;
+}
+
+/* Tandakan tarikh anggota bercuti / berkursus (ikut Kehadiran) */
+function tiadaF(nama, iso){
+  const t = F.cfg && F.cfg.tiada && F.cfg.tiada[nama];
+  if(!t || iso < t.dari || (t.hingga && iso > t.hingga)) return null;
+  return t;
+}
+function markDays(){
+  document.querySelectorAll('#days .day').forEach(b => {
+    const t = F.jumpa ? tiadaF(F.jumpa, b.dataset.iso) : null;
+    b.classList.toggle('away', !!t);
+    b.title = t ? F.jumpa + ': ' + t.status : '';
+    let tag = b.querySelector('.d4');
+    if(t){ if(!tag){ tag = document.createElement('div'); tag.className = 'd4'; b.appendChild(tag); } tag.textContent = t.status; }
+    else if(tag) tag.remove();
+  });
+  document.querySelectorAll('#jumpaChips .chip').forEach(b => {
+    const today = F.cfg && F.cfg.today, t = today ? tiadaF(b.dataset.v, today) : null;
+    let tag = b.querySelector('.jwx');
+    if(t){ if(!tag){ tag = document.createElement('em'); tag.className = 'jwx'; b.appendChild(tag); } tag.textContent = t.status + (t.hingga ? ' hingga ' + dObj(t.hingga).getUTCDate() + ' ' + BULAN[dObj(t.hingga).getUTCMonth()] : ''); }
+    else if(tag) tag.remove();
+  });
 }
 
 async function pickDate(iso){
@@ -1072,6 +1100,10 @@ async function pickDate(iso){
     const L = await call('getSlotLoad', iso, who);
     if(F.date !== iso || F.jumpa !== who) return;
     F.load = L;
+    if(L.tiada){
+      box.innerHTML = `<div class="awaybox"><b>🚫 ${esc(who)} ${esc(L.tiada.status.toLowerCase())}</b><span>${esc(L.tiada.tempoh || dLabel(iso))}${L.tiada.catatan ? ' · ' + esc(L.tiada.catatan) : ''}</span><span>Sila pilih tarikh lain${document.querySelector('#jumpaChips') ? ' atau anggota lain' : ''}.</span></div>`;
+      refreshSummary(); return;
+    }
     const avail = L.slots.filter(s => (L.taken[s]||0) < L.cap && L.closed.indexOf(s) < 0);
     box.innerHTML = `<div class="slotlbl">${esc(dLabel(iso))} · ${esc(who.split(' ')[0])}<b>${avail.length} slot kosong</b></div>
       <div class="chips slots" id="slotChips">${L.slots.map(s => {
@@ -1224,7 +1256,7 @@ function applyKetua(d, silent){
       const baru = pendR.filter(r => !K.pendIds.has(r.id));
       if(baru.length){
         toast('🔔 Permohonan baharu: ' + baru.map(r => r.nama).slice(0, 2).join(', ') + (baru.length > 2 ? ' +' + (baru.length - 2) : '')); dingDong();
-        if(!OS.on) baru.slice(0, 3).forEach(r => showNoti('Permohonan temujanji baharu', r.nama + ' · ' + r.tujuan + '\n' + r.effDate.split('-').reverse().join('/') + ', ' + r.effTime, 'mohon-' + r.id));
+        baru.slice(0, 3).forEach(r => showNoti('Permohonan temujanji baharu', r.nama + ' · ' + r.tujuan + '\n' + r.effDate.split('-').reverse().join('/') + ', ' + r.effTime, 'mohon-' + r.id));
       }
     }
     K.pendIds = new Set(pendR.map(r => r.id)); K.ver = d.versi || K.ver;
@@ -1877,7 +1909,7 @@ function notiOk(){ return 'Notification' in window && Notification.permission ==
 function notiCard(){
   const osId = K.data && K.data.onesignal;
   if(osId){
-    if(OS.on || lsGet('s7t_os')) return `<div class="ntest"><button class="lnk" onclick="ujiNoti()">🔔 Uji bunyi & noti</button> · <button class="lnk" onclick="ujiPushBtn()">📲 Uji push</button></div>`;
+    if(OS.on || lsGet('s7t_os')) return `<div class="ntest"><button class="lnk" onclick="ujiNoti()">🔔 Uji bunyi & noti</button> · <button class="lnk" onclick="ujiPushBtn()">📲 Uji push</button> · <button class="lnk" onclick="osSubscribe()">🔄 Daftar semula push</button></div>`;
     const ios = /iphone|ipad/i.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     const iosNeedInstall = ios && !standalone;
     return `<div class="card ncard" id="ncard">
@@ -1918,6 +1950,8 @@ function osLoad(appId){
         await OneSignal.init({ appId, serviceWorkerPath: base.slice(1) + 'sw.js', serviceWorkerParam: { scope: base },
           notifyButton: { enable: false }, promptOptions: { autoPrompt: false }, allowLocalhostAsSecureOrigin: true });
         window._OS = OneSignal;
+        // App sedang dibuka: noti dalam app sudah dipaparkan, jadi jangan dua kali
+        try { OneSignal.Notifications.addEventListener('foregroundWillDisplay', ev => { if(!document.hidden && ev && ev.preventDefault) ev.preventDefault(); }); } catch(e){}
         OS.on = !!(OneSignal.User.PushSubscription.optedIn && OneSignal.Notifications.permission);
         if(OS.on){ lsSet('s7t_os', '1'); osTag(); } else lsSet('s7t_os', '');
         fin(true);
@@ -1955,10 +1989,33 @@ async function osSubscribe(){
   const c = document.getElementById('ncard'); if(c) c.outerHTML = notiCard();
 }
 async function ujiPushBtn(){
+  $('#sheet').innerHTML = '<div class="osdiag" id="osdiag"></div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Tutup</button>';
+  $('#scrim').classList.add('on');
+  const box = $('#osdiag');
+  const L = [], add = (ok, k, v) => L.push(`<div class="odr"><span>${ok === true ? '✅' : ok === false ? '❌' : '⏳'}</span><b>${esc(k)}</b><em>${esc(v)}</em></div>`);
+  const draw = () => box.innerHTML = '<div class="odh">Semakan push</div>' + L.join('');
+  add(null, 'Menyemak…', ''); draw(); L.length = 0;
+  const appId = K.data && K.data.onesignal;
+  add(!!appId, 'App ID di Tetapan', appId ? appId.slice(0, 8) + '…' : 'kosong / Code.gs lama');
+  const loaded = appId ? await osLoad(appId) : false;
+  add(loaded, 'OneSignal dimuatkan', loaded ? 'OK' : 'GAGAL (semak Site URL di OneSignal, internet, penyekat iklan)');
+  const O = window._OS; let subId = '';
+  if(O){
+    const perm = O.Notifications.permission, opt = O.User.PushSubscription.optedIn; subId = O.User.PushSubscription.id || '';
+    add(!!perm, 'Kebenaran notifikasi', perm ? 'dibenarkan' : 'TIDAK – tekan Hidupkan push');
+    add(!!opt, 'Langganan push', opt ? 'aktif' : 'TIDAK aktif');
+    add(!!subId, 'ID langganan', subId ? subId.slice(0, 8) + '…' : 'tiada – telefon belum berdaftar di OneSignal');
+    let swOk = false; try { const reg = await navigator.serviceWorker.getRegistration(); swOk = !!(reg && reg.active && /sw\.js/.test(reg.active.scriptURL)); } catch(e){}
+    add(swOk, 'Service worker', swOk ? 'sw.js aktif' : 'tiada – muat semula halaman');
+  }
+  draw();
   try {
-    const r = await call('ujiPush', K.token);
-    toast(r && r.ok ? 'Push dihantar. Ia patut sampai dalam beberapa saat. Cuba tutup app dan uji lagi.' : 'Push gagal: ' + (r && r.info || ''), !(r && r.ok));
-  } catch(e){ toast(/tidak sah/i.test(e.message) ? 'Code.gs LAMA – sila deploy Code.gs terbaru' : e.message, true); }
+    const r = await call('ujiPush', K.token, subId);
+    add(!!(r && r.kunci !== false), 'API Key di Tetapan', r && r.kunci === false ? 'kosong' : 'ada');
+    add(!!(r && r.ok), subId ? 'Hantar ke telefon ini' : 'Hantar ke semua', r && r.ok ? 'dihantar – noti patut keluar dalam beberapa saat (tutup app untuk uji)' : (r && r.info) || 'gagal');
+  } catch(e){ add(false, 'Pelayan', /tidak sah/i.test(e.message) ? 'Code.gs LAMA – deploy New version' : e.message); }
+  draw();
+  if(O && !O.User.PushSubscription.optedIn){ OS.on = false; lsSet('s7t_os', ''); }
 }
 async function ujiNoti(){
   unlockAudio(); dingDong();
