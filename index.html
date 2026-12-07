@@ -823,6 +823,27 @@ html,body{background:radial-gradient(1100px 700px at 0% -10%,rgba(37,99,235,.28)
   body:has(.tabs) #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
 
+
+/* Kad notifikasi */
+.ncard{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:0 0 16px;border-color:rgba(249,115,22,.35)!important;background:linear-gradient(135deg,rgba(249,115,22,.12),rgba(59,130,246,.08))!important}
+.nci{font-size:24px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(249,115,22,.16);flex:none}
+.nct{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nct b{font-size:14.5px}.nct span{font-size:12.5px;color:var(--ink2)}
+.ncb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:700px){.ncard{flex-wrap:wrap}.ncb{width:100%;justify-content:stretch}.ncb .btn{flex:1}}
+
+
+/* Berjumpa dengan */
+.jw-l{font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:2px 0 8px}
+.jwc .chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 7px}
+.jwc .chip .av{width:28px;height:28px;font-size:11px;flex:none}
+.jw-one{display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.jw-one .av{width:30px;height:30px;font-size:11px}
+.jwp{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(96,165,250,.14);color:#93C5FD}
+.jwp.me{background:rgba(249,115,22,.16);color:#FDBA74}
+.seg2.mf{display:flex;width:max-content;max-width:100%;margin:0 0 14px}
+@media (max-width:700px){.seg2.mf{width:100%}.seg2.mf button{flex:1}}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
   body{background:var(--card)}
@@ -907,7 +928,7 @@ async function viewHome(){
     ${hero('Selamat datang', c.unit, 'Apa urusan anda hari ini?', solatMini(c.solat))}
     <div class="lift fade">
       <button class="card choice" onclick="viewMasuk()"><div class="ci" style="background:linear-gradient(135deg,#C2410C,#FED7AA)">${ICON_DOOR}</div><div><h3>Saya datang sekarang</h3><p>Daftar masuk ke pejabat · 10 saat</p></div><div class="ar">›</div></button>
-      <button class="card choice" onclick="go('mohon')"><div class="ci" style="background:var(--grad)">${ICON.cal}</div><div><h3>Mohon temujanji</h3><p>Pilih tarikh & masa dengan ${esc(c.ketua)}</p></div><div class="ar">›</div></button>
+      <button class="card choice" onclick="go('mohon')"><div class="ci" style="background:var(--grad)">${ICON.cal}</div><div><h3>Mohon temujanji</h3><p>Pilih siapa yang ingin ditemui, tarikh & masa</p></div><div class="ar">›</div></button>
       <button class="card choice" onclick="go('semak')"><div class="ci" style="background:linear-gradient(135deg,#9A3412,#FB923C)">${ICON_SEARCH}</div><div><h3>Semak status temujanji</h3><p>Guna ID tiket anda</p></div><div class="ar">›</div></button>
     <a class="kl" href="?page=ketua">Anggota Unit PPP? <b>Log masuk Papan Unit →</b></a>
     </div></div>`;
@@ -982,7 +1003,7 @@ async function viewBorang(){
   try { saved = JSON.parse(localStorage.getItem('s7t_me') || '{}'); } catch(e){}
   app.innerHTML = `
   <div class="wrap">
-    ${hero('Tempahan dibuka', c.unit, 'Mohon temujanji bersama ' + c.ketua + ' dalam masa kurang seminit.')}
+    ${hero('Tempahan dibuka', c.unit, 'Mohon temujanji dengan anggota Unit PPP dalam masa kurang seminit.')}
     <div class="lift fade">
     <section class="card step">
       <div class="step-h"><div class="num" id="n1">1</div><div><h2>Maklumat anda</h2><div class="hint">Untuk ketua menghubungi anda</div></div></div>
@@ -1004,7 +1025,12 @@ async function viewBorang(){
     </section>
 
     <section class="card step">
-      <div class="step-h"><div class="num" id="n3">3</div><div><h2>Tarikh & masa</h2><div class="hint">Slot berwarna kelabu sudah penuh</div></div></div>
+      <div class="step-h"><div class="num" id="n3">3</div><div><h2>Siapa, tarikh & masa</h2><div class="hint">Slot berwarna kelabu sudah penuh</div></div></div>
+      <div class="jw-l">Ingin berjumpa dengan</div>
+      ${(c.orang || []).length > 1
+        ? `<div class="chips jwc" id="jumpaChips">${c.orang.map(n => `<button type="button" class="chip" data-v="${esc(n)}">${avatar(n)}<span>${esc(n)}</span></button>`).join('')}</div>`
+        : `<div class="jw-one">${avatar((c.orang || [c.ketua])[0])}<b>${esc((c.orang || [c.ketua])[0])}</b></div>`}
+      <div class="jw-l" style="margin-top:16px">Tarikh</div>
       ${c.dates.length ? `<div class="days" id="days">${c.dates.map(d => { const o = dObj(d.iso); return `<button type="button" class="day" data-iso="${d.iso}"><div class="d1">${HR3[o.getUTCDay()]}</div><div class="d2">${o.getUTCDate()}</div><div class="d3">${BULAN[o.getUTCMonth()]}</div></button>`; }).join('')}</div>
       <div id="slots" style="margin-top:12px"><div class="muted" style="font-size:14px">Pilih tarikh dahulu.</div></div>
       <div class="legend"><span><b style="background:var(--card)"></b>Kosong</span><span><b style="background:var(--grad);border-color:transparent"></b>Pilihan anda</span><span><b style="background:var(--line2);border-color:transparent"></b>Penuh</span></div>`
@@ -1021,6 +1047,13 @@ async function viewBorang(){
     document.querySelectorAll('#tujuanChips .chip').forEach(x => x.classList.toggle('on', x === b));
     F.tujuan = b.dataset.v; refreshSummary();
   };
+  F.jumpa = (c.orang || []).length === 1 ? c.orang[0] : ((c.orang || []).length ? '' : c.ketua);
+  const jc = $('#jumpaChips');
+  if(jc) jc.onclick = e => {
+    const b = e.target.closest('.chip'); if(!b) return;
+    document.querySelectorAll('#jumpaChips .chip').forEach(x => x.classList.toggle('on', x === b));
+    F.jumpa = b.dataset.v; if(F.date) pickDate(F.date); else refreshSummary();
+  };
   const days = $('#days');
   if(days) days.onclick = e => { const b = e.target.closest('.day'); if(b) pickDate(b.dataset.iso); };
   ['nama','telefon'].forEach(id => $('#'+id).addEventListener('input', refreshSummary));
@@ -1031,13 +1064,15 @@ async function pickDate(iso){
   F.date = iso; F.slot = null;
   document.querySelectorAll('.day').forEach(x => x.classList.toggle('on', x.dataset.iso === iso));
   const box = $('#slots');
+  if(!F.jumpa){ box.innerHTML = '<div class="muted" style="font-size:14px">Pilih siapa yang ingin ditemui dahulu.</div>'; refreshSummary(); return; }
   box.innerHTML = '<div class="muted" style="font-size:14px">Menyemak slot kosong…</div>';
   try {
-    const L = await call('getSlotLoad', iso);
-    if(F.date !== iso) return;
+    const who = F.jumpa;
+    const L = await call('getSlotLoad', iso, who);
+    if(F.date !== iso || F.jumpa !== who) return;
     F.load = L;
     const avail = L.slots.filter(s => (L.taken[s]||0) < L.cap && L.closed.indexOf(s) < 0);
-    box.innerHTML = `<div class="slotlbl">${esc(dLabel(iso))}<b>${avail.length} slot kosong</b></div>
+    box.innerHTML = `<div class="slotlbl">${esc(dLabel(iso))} · ${esc(who.split(' ')[0])}<b>${avail.length} slot kosong</b></div>
       <div class="chips slots" id="slotChips">${L.slots.map(s => {
         const full = (L.taken[s]||0) >= L.cap || L.closed.indexOf(s) >= 0;
         return `<button type="button" class="chip slot${full?' full':''}" data-v="${s}" ${full?'disabled aria-disabled="true"':''}>${s}</button>`;
@@ -1052,12 +1087,12 @@ async function pickDate(iso){
 }
 
 function refreshSummary(){
-  const s1 = $('#nama').value.trim().length >= 3 && $('#telefon').value.replace(/\D/g,'').length >= 9, s2 = !!F.tujuan, s3 = !!(F.date && F.slot);
+  const s1 = $('#nama').value.trim().length >= 3 && $('#telefon').value.replace(/\D/g,'').length >= 9, s2 = !!F.tujuan, s3 = !!(F.jumpa && F.date && F.slot);
   const ok = s1 && s2 && s3;
   [s1,s2,s3].forEach((v,i) => { const n = $('#n'+(i+1)); n.classList.toggle('done', v); n.innerHTML = v ? ICON.check.replace('<svg','<svg width="16" height="16"') : String(i+1); });
   $('#prog').style.width = ([s1,s2,s3].filter(Boolean).length / 3 * 100) + '%';
   $('#hantar').disabled = !ok;
-  $('#summary').textContent = ok ? `${F.tujuan} · ${dLabel(F.date)}, ${F.slot}` : 'Lengkapkan langkah 1–3';
+  $('#summary').textContent = ok ? `${F.jumpa.split(' ')[0]} · ${dLabel(F.date)}, ${F.slot}` : 'Lengkapkan langkah 1–3';
 }
 
 async function submitBorang(){
@@ -1065,7 +1100,7 @@ async function submitBorang(){
   const data = {
     nama: $('#nama').value, noStaf: $('#noStaf').value, unit: $('#unit').value,
     telefon: $('#telefon').value, emel: $('#emel').value,
-    tujuan: F.tujuan, butiran: $('#butiran').value, tarikh: F.date, masa: F.slot
+    tujuan: F.tujuan, butiran: $('#butiran').value, tarikh: F.date, masa: F.slot, jumpa: F.jumpa
   };
   busy(btn, true, 'Menghantar…');
   try {
@@ -1098,12 +1133,13 @@ function viewTiket(r, data){
       <div class="body">
         <dl class="kv">
           <dt>Nama</dt><dd>${esc(r.nama)}</dd>
+          <dt>Bersama</dt><dd>${esc(r.jumpa || '—')}</dd>
           <dt>Tujuan</dt><dd>${esc(r.tujuan)}</dd>
           <dt>Tarikh</dt><dd>${esc(r.tarikhLabel)}</dd>
           <dt>Masa</dt><dd class="mono">${esc(r.masa)}</dd>
           <dt>Status</dt><dd><span class="pill p-Menunggu">Menunggu</span></dd>
         </dl>
-        <p style="font-size:14px;color:var(--ink2);margin:18px 0 0">Ketua telah dimaklumkan. Anda akan menerima pengesahan melalui <b>WhatsApp</b>${data.emel ? ' dan <b>emel</b>' : ''}. Ambil tangkapan skrin tiket ini sebagai rujukan.</p>
+        <p style="font-size:14px;color:var(--ink2);margin:18px 0 0">${esc(r.jumpa || 'Pegawai')} telah dimaklumkan. Anda akan menerima pengesahan melalui <b>WhatsApp</b>${data.emel ? ' dan <b>emel</b>' : ''}. Ambil tangkapan skrin tiket ini sebagai rujukan.</p>
       </div>
     </div>
     <div class="links"><a onclick="go('semak')">Semak status</a><a onclick="go('mohon')">Mohon temujanji lain</a></div>
@@ -1132,6 +1168,7 @@ function viewSemak(){
         <div class="bigid">${esc(r.id)}</div>
         <div style="margin:8px 0 14px"><span class="pill p-${esc(r.status)}">${esc(r.status)}</span></div>
         <dl class="kv"><dt>Nama</dt><dd>${esc(r.nama)}</dd><dt>Tujuan</dt><dd>${esc(r.tujuan)}</dd>
+        ${r.jumpa ? `<dt>Bersama</dt><dd>${esc(r.jumpa)}</dd>` : ''}
         <dt>Tarikh</dt><dd>${esc(r.tarikhLabel)}${r.berubah ? ' <span class="muted" style="font-weight:500">(dipinda)</span>' : ''}</dd>
         <dt>Masa</dt><dd class="mono">${esc(r.masa)}</dd>${r.catatan ? `<dt>Catatan</dt><dd>${esc(r.catatan)}</dd>` : ''}</dl></div></div>`;
     } catch(e){ toast(e.message, true); }
@@ -1173,13 +1210,21 @@ async function loadKetua(silent){
   if(!K.token) return viewLogin();
   try {
     const d = await call('getDashboard', K.token);
-    const pend = d.rows.filter(r => r.status === 'Menunggu').length;
-    if(silent && K.lastPending !== null && pend > K.lastPending) toast('🔔 ' + (pend - K.lastPending) + ' permohonan baharu');
+    const pendR = d.rows.filter(r => r.status === 'Menunggu'), pend = pendR.length;
+    if(silent && K.pendIds){
+      const baru = pendR.filter(r => !K.pendIds.has(r.id));
+      if(baru.length){
+        toast('🔔 Permohonan baharu: ' + baru.map(r => r.nama).slice(0, 2).join(', ') + (baru.length > 2 ? ' +' + (baru.length - 2) : '')); dingDong();
+        baru.slice(0, 3).forEach(r => showNoti('Permohonan temujanji baharu', r.nama + ' · ' + r.tujuan + '\n' + r.effDate.split('-').reverse().join('/') + ', ' + r.effTime, 'mohon-' + r.id));
+      }
+    }
+    K.pendIds = new Set(pendR.map(r => r.id)); K.ver = d.versi || K.ver;
     K.lastPending = pend; K.data = d;
     document.title = (pend ? '(' + pend + ') ' : '') + 'Papan Unit · SMAR7Temu';
     const typing = document.activeElement && ['q','st'].indexOf(document.activeElement.id) >= 0;
     if(!silent || (!$('#scrim').classList.contains('on') && !typing)) { renderKetua(); if(silent) noAnimate(app); }
-    clearInterval(K.timer); K.timer = setInterval(() => loadKetua(true), 60000);
+    clearInterval(K.timer); K.timer = setInterval(pollKetua, 10000);       // semak perubahan setiap 10 saat
+    clearInterval(K.full); K.full = setInterval(() => loadKetua(true), 300000); // muat penuh setiap 5 minit
   } catch(e){
     if(/SESI_TAMAT/.test(e.message)){ store.del('s7t_tok'); K.token = null; viewLogin(); toast('Sesi tamat. Sila masuk semula.'); }
     else if(!silent) { app.innerHTML = '<div class="wrap"><div class="card empty">' + esc(e.message) + '</div></div>'; }
@@ -1204,6 +1249,7 @@ function renderKetua(){
   </div></div>
   <div class="wrap wide">
     <div class="greet"><h2>${greet()}, ${esc(d.me || d.ketua)}</h2><p>${pend.length ? `Ada <b>${pend.length}</b> permohonan menunggu keputusan.` : 'Semua permohonan sudah diuruskan. 🎉'}</p></div>
+    ${notiCard()}
     <div class="stats">
       <div class="card stat ${pend.length ? 'hot' : ''}"><div class="ic" style="background:#2D2E3A;color:#FBBF24">${ICON.clock}</div><div class="n">${pend.length}</div><div class="l">Menunggu keputusan</div></div>
       <div class="card stat"><div class="ic" style="background:#36283A;color:var(--pri)">${ICON.today}</div><div class="n">${todayOk.length}</div><div class="l">Temujanji hari ini</div></div>
@@ -1222,22 +1268,56 @@ function renderKetua(){
 
 const TAB_IC = {"mohon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/></svg>", "jadual": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/><path d=\"M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01\"/></svg>", "hadir": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/></svg>", "pelawat": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/></svg>", "semua": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/></svg>", "qr": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><path d=\"M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3\"/></svg>"};
 function greet(){ const h = Number((K.data.nowTime||'09:00').slice(0,2)); return h < 12 ? 'Selamat pagi' : h < 14 ? 'Selamat tengah hari' : h < 19 ? 'Selamat petang' : 'Selamat malam'; }
-function logout(){ store.del('s7t_tok'); K.token = null; clearInterval(K.timer); viewLogin(); }
+function logout(){ store.del('s7t_tok'); K.token = null; clearInterval(K.timer); clearInterval(K.full); viewLogin(); }
+async function pollTv(){
+  if(TV.polling) return; TV.polling = true;
+  try { const v = await call('getVersi'); if(v && v !== TV.ver) await loadTv(); } catch(e){}
+  TV.polling = false;
+}
+/* Semakan ringan: hanya muat semula data penuh bila ada perubahan di Google Sheet */
+async function pollKetua(){
+  if(document.hidden || !K.token || K.polling) return;
+  K.polling = true;
+  try { const v = await call('getVersi'); if(v && v !== K.ver) await loadKetua(true); } catch(e){}
+  K.polling = false;
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ if(BOOT.page === 'ketua' && K.data) pollKetua(); if(BOOT.page === 'tv' && TV.d) pollTv(); } });
+/* Bunyi & getaran untuk permohonan baharu */
+function dingDong(){
+  try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch(e){}
+  try {
+    const ac = K.ac || (K.ac = new (window.AudioContext || window.webkitAudioContext)());
+    [[880, 0], [660, .18]].forEach(([f, t]) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, ac.currentTime + t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t + .35); o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .4);
+    });
+  } catch(e){}
+}
+/* Benarkan bunyi selepas sentuhan pertama (peraturan pelayar) */
+addEventListener('pointerdown', () => { try { if(!K.ac) K.ac = new (window.AudioContext || window.webkitAudioContext)(); if(K.ac.state === 'suspended') K.ac.resume(); } catch(e){} }, { once: false, passive: true });
 
+const jw = r => (r && r.jumpa) || (K.data && K.data.ketua) || '';
 function clashCount(r){
-  return K.data.rows.filter(x => x.id !== r.id && x.status === 'Disahkan' && x.effDate === r.effDate && x.effTime === r.effTime).length;
+  return K.data.rows.filter(x => x.id !== r.id && x.status === 'Disahkan' && x.effDate === r.effDate && x.effTime === r.effTime && jw(x) === jw(r)).length;
+}
+function mohonFilter(){
+  const me = K.data.me || '', all = K.data.rows.filter(r => r.status === 'Menunggu'), mine = all.filter(r => jw(r) === me);
+  if(!me || all.length === mine.length && !K.mf) return '';
+  return `<div class="seg2 mf" role="tablist"><button class="${K.mf !== 'saya' ? 'on' : ''}" onclick="K.mf='';paneMohon()">Semua (${all.length})</button><button class="${K.mf === 'saya' ? 'on' : ''}" onclick="K.mf='saya';paneMohon()">Untuk saya (${mine.length})</button></div>`;
 }
 
 function paneMohon(){
-  const pend = K.data.rows.filter(r => r.status === 'Menunggu').sort((a,b) => (a.effDate + a.effTime).localeCompare(b.effDate + b.effTime));
+  const pend = K.data.rows.filter(r => r.status === 'Menunggu' && (K.mf !== 'saya' || jw(r) === K.data.me)).sort((a,b) => (a.effDate + a.effTime).localeCompare(b.effDate + b.effTime));
+  if(!pend.length && K.mf === 'saya'){ $('#pane').innerHTML = mohonFilter() + `<div class="card empty fade"><div class="eic">${ICON.inbox}</div><div style="font-weight:800;color:var(--ink);font-size:16px">Tiada permohonan untuk anda</div></div>`; return; }
   if(!pend.length){ $('#pane').innerHTML = `<div class="card empty fade"><div class="eic">${ICON.inbox}</div><div style="font-weight:800;color:var(--ink);font-size:16px">Tiada permohonan menunggu</div><div>Permohonan baharu akan muncul di sini dan dihantar ke emel anda.</div></div>`; return; }
-  $('#pane').innerHTML = pend.map(r => {
+  $('#pane').innerHTML = mohonFilter() + pend.map(r => {
     const o = dObj(r.effDate), clash = clashCount(r) >= K.data.cap, past = r.effDate < K.data.today;
     return `<div class="card req fade">
       <div class="when"><div class="mm">${HR3[o.getUTCDay()]}</div><div class="dd">${o.getUTCDate()}</div><div class="mm">${BULAN[o.getUTCMonth()]}</div><div class="tt">${esc(r.effTime)}</div></div>
       <div>
         <div class="nm">${avatar(r.nama)}<div><h3>${esc(r.nama)}</h3><div class="meta">${esc(r.unit || '—')} · <span class="mono">${esc(r.id)}</span> · ${esc(r.dihantar)}</div></div></div>
-        <span class="tj">${esc(r.tujuan)}</span>
+        <span class="tj">${esc(r.tujuan)}</span><span class="jwp ${jw(r) === K.data.me ? 'me' : ''}">👤 ${esc(jw(r))}</span>
         ${r.butiran ? `<div class="note">${esc(r.butiran)}</div>` : ''}
         ${clash ? `<div class="clash">⚠ Slot ini sudah penuh — sila pinda masa sebelum sahkan.</div>` : ''}
         ${past ? `<div class="clash">⚠ Tarikh ini sudah berlalu.</div>` : ''}
@@ -1261,7 +1341,7 @@ function agendaHtml(iso){
   return `<div class="agh"><div><b>${HARI[o.getUTCDay()]}</b>, ${o.getUTCDate()} ${BULAN_P[o.getUTCMonth()]}${iso === K.data.today ? ' <em>Hari ini</em>' : ''}</div><span>${list.length ? list.length + ' temujanji' : ''}</span></div>
     ${list.length ? `<div class="agl">${list.map(r => `<button class="agi ${esc(r.status)}" onclick="openDecide('${esc(r.id)}')">
       <div class="t">${esc(r.effTime)}</div>
-      <div class="m"><b>${esc(r.nama)}</b><i>${esc([r.unit, r.tujuan].filter(Boolean).join(' · '))}</i></div>
+      <div class="m"><b>${esc(r.nama)}</b><i>→ ${esc(jw(r))} · ${esc(r.tujuan)}</i></div>
       <span class="st2 ${esc(r.status)}">${esc(r.status)}</span></button>`).join('')}</div>`
     : `<div class="age">${off ? 'Hari tutup / cuti' : 'Tiada temujanji pada hari ini'}</div>`}`;
 }
@@ -1364,7 +1444,7 @@ function paneJadual(){
       const list = ev.filter(r => r.effDate === iso).sort((x, y) => x.effTime.localeCompare(y.effTime));
       return `<div class="col ${off ? 'off' : ''} ${iso === d.today ? 'today' : ''}">
         <div class="ch"><div class="d1">${HARI[o.getUTCDay()]}</div><div class="d2">${o.getUTCDate()} ${BULAN[o.getUTCMonth()]}</div></div>
-        <div class="cb">${list.map(r => `<div class="ev ${esc(r.status)}" onclick="openDecide('${esc(r.id)}')"><b>${esc(r.effTime)}</b>${esc(r.nama)}<div class="muted" style="font-size:11px">${esc(r.tujuan)}</div></div>`).join('')
+        <div class="cb">${list.map(r => `<div class="ev ${esc(r.status)}" onclick="openDecide('${esc(r.id)}')"><b>${esc(r.effTime)}</b>${esc(r.nama)}<div class="muted" style="font-size:11px">→ ${esc(jw(r))}</div></div>`).join('')
           || `<div class="offlbl">${off ? 'Tutup' : 'Tiada temujanji'}</div>`}</div>
       </div>`;
     }).join('')}</div>
@@ -1476,7 +1556,7 @@ function paneQR(){
     <div class="card poster">
       <div class="lkw">${logoKotak('md')}</div>
       <h2 class="ttl">Imbas untuk mohon temujanji</h2>
-      <div class="muted" style="font-size:14px">bersama ${esc(K.data.ketua)}</div>
+      <div class="muted" style="font-size:14px">bersama anggota Unit PPP</div>
       <div class="qrbox"><img src="${qr}" alt="Kod QR borang temujanji, UPPP HTJS"><div class="qrb" aria-hidden="true"><b>UPPP</b><span>HTJS</span></div></div>
       <ol><li>Imbas kod QR dengan kamera telefon</li><li>Isi maklumat & pilih slot kosong</li><li>Tunggu pengesahan melalui WhatsApp / emel</li></ol>
     </div>
@@ -1525,6 +1605,7 @@ function openDecide(id){
       <dl class="kv" style="margin-bottom:16px">
         <dt>ID</dt><dd class="mono">${esc(r.id)}</dd>
         <dt>Unit</dt><dd>${esc(r.unit || '—')}</dd>
+        <dt>Bersama</dt><dd><b>${esc(jw(r))}</b></dd>
         <dt>No staf</dt><dd>${esc(r.noStaf || '—')}</dd>
         <dt>Telefon</dt><dd><a href="tel:+${esc(r.telefon)}" style="color:var(--ink)">+${esc(r.telefon)}</a></dd>
         <dt>Emel</dt><dd>${esc(r.emel || '—')}</dd>
@@ -1646,14 +1727,14 @@ function viewTv(){
   };
   tick(); setInterval(() => { tick(); drawSolat(); }, 1000);
   let mt; document.addEventListener('mousemove', () => { document.body.classList.add('moving'); clearTimeout(mt); mt = setTimeout(() => document.body.classList.remove('moving'), 2500); });
-  loadTv(); setInterval(loadTv, 120000);
+  loadTv(); setInterval(pollTv, 15000); setInterval(loadTv, 600000);
   setInterval(() => { if(TV.d && TV.d.staff.length > TV.per){ TV.page++; drawStaff(); } }, 9000);
   setTimeout(() => location.reload(), 6 * 3600 * 1000); // segar semula setiap 6 jam
 }
 function tvFull(){ const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el); }
 async function loadTv(){
   try {
-    const d = await call('getTvData'); TV.d = d;
+    const d = await call('getTvData'); TV.d = d; TV.ver = d.versi || TV.ver;
     $('#tvUnit').textContent = d.unit; $('#tvTajuk').textContent = d.tajuk;
     $('#tvQr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=0&ecc=H&color=0B2540&data=' + encodeURIComponent(d.url);
     $('#tvFree').textContent = d.freeToday ? d.freeToday + ' slot kosong hari ini' : (d.nextDate ? 'Slot seterusnya: ' + d.nextDate : 'Temujanji ditutup buat sementara');
@@ -1743,6 +1824,41 @@ if (matchMedia('(max-width:999px)').matches && window.visualViewport) {
   const vv = window.visualViewport, base = () => Math.max(innerHeight, document.documentElement.clientHeight);
   const kb = () => document.body.classList.toggle('kb', vv.height < base() * 0.72 && /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || ''));
   vv.addEventListener('resize', kb); addEventListener('focusout', () => setTimeout(kb, 150));
+}
+
+
+/* ============================== NOTIFIKASI ============================== */
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function notiOk(){ return 'Notification' in window && Notification.permission === 'granted'; }
+function notiCard(){
+  const ntfy = K.data && K.data.ntfy;
+  const ntfyLink = ntfy ? (/android/i.test(navigator.userAgent) ? 'ntfy://ntfy.sh/' + encodeURIComponent(ntfy) : 'https://ntfy.sh/' + encodeURIComponent(ntfy)) : '';
+  if(notiOk() && (!ntfy || lsGet('s7t_ntfy_ok'))) return '';
+  const blocked = 'Notification' in window && Notification.permission === 'denied';
+  return `<div class="card ncard" id="ncard">
+    <div class="nci">🔔</div>
+    <div class="nct"><b>${notiOk() ? 'Notifikasi app aktif' : 'Hidupkan notifikasi permohonan'}</b>
+      <span>${notiOk() ? 'Untuk dapat noti walaupun app ditutup, langgan melalui app ntfy.' : blocked ? 'Notifikasi disekat. Buka tetapan pelayar → Notifikasi → Benarkan untuk laman ini.' : 'Dapat pemberitahuan di telefon setiap kali ada permohonan temujanji baharu.'}</span></div>
+    <div class="ncb">
+      ${!notiOk() && !blocked && 'Notification' in window ? `<button class="btn terra sm" onclick="askNoti()">Hidupkan</button>` : ''}
+      ${ntfy ? `<a class="btn ghost sm" href="${esc(ntfyLink)}" target="_blank" rel="noopener" onclick="lsSet('s7t_ntfy_ok','1')">Noti bila app ditutup (ntfy)</a>` : ''}
+      ${notiOk() ? `<button class="btn ghost sm" onclick="lsSet('s7t_ntfy_ok','1');document.getElementById('ncard').remove()">Tutup</button>` : ''}
+    </div></div>`;
+}
+async function askNoti(){
+  try {
+    const r = await Notification.requestPermission();
+    if(r === 'granted'){ toast('Notifikasi dihidupkan'); showNoti('SMAR7Temu', 'Notifikasi permohonan baharu kini aktif.', 'ujian'); }
+    else toast('Notifikasi tidak dibenarkan', true);
+  } catch(e){ toast('Pelayar ini tidak menyokong notifikasi', true); }
+  const c = document.getElementById('ncard'); if(c) c.outerHTML = notiCard();
+}
+async function showNoti(title, body, tag){
+  if(!notiOk()) return;
+  const opt = { body, tag: tag || 'smar7temu', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', vibrate: [120, 80, 120], data: { url: './?page=ketua' } };
+  try { const reg = await navigator.serviceWorker.getRegistration(); if(reg) return reg.showNotification(title, opt); } catch(e){}
+  try { new Notification(title, opt); } catch(e){}
 }
 
 /* ============================== WAKTU SOLAT ============================== */
