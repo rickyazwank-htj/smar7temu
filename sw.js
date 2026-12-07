@@ -1,5 +1,7 @@
 /* SMAR7Temu: simpan kulit app supaya boleh dibuka cepat & dipasang. Data sentiasa terus dari Apps Script. */
-const CACHE = 'smar7temu-v23';
+/* OneSignal: noti push walaupun app ditutup */
+try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
+const CACHE = 'smar7temu-v24';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -14,6 +16,7 @@ self.addEventListener('fetch', e => {
 
 /* Tekan notifikasi → buka / fokus Papan Unit */
 self.addEventListener('notificationclick', e => {
+  if (!(e.notification.data && e.notification.data.s7t)) return; // noti OneSignal diurus oleh OneSignal
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || './?page=ketua', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
