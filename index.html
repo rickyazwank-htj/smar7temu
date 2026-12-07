@@ -1006,12 +1006,9 @@ async function viewBorang(){
     ${hero('Tempahan dibuka', c.unit, 'Mohon temujanji dengan anggota Unit PPP dalam masa kurang seminit.')}
     <div class="lift fade">
     <section class="card step">
-      <div class="step-h"><div class="num" id="n1">1</div><div><h2>Maklumat anda</h2><div class="hint">Untuk ketua menghubungi anda</div></div></div>
+      <div class="step-h"><div class="num" id="n1">1</div><div><h2>Maklumat anda</h2><div class="hint">Supaya kami boleh menghubungi anda</div></div></div>
       <label class="f"><span>Nama penuh <i>*</i></span><input class="in" id="nama" autocomplete="name" value="${esc(saved.nama||'')}"></label>
-      <div class="grid2">
-        <label class="f"><span>No staf / No KP (4 digit akhir)</span><input class="in" id="noStaf" value="${esc(saved.noStaf||'')}"></label>
-        <label class="f"><span>Jawatan / unit</span><input class="in" id="unit" placeholder="cth: PPP U29, ETD" value="${esc(saved.unit||'')}"></label>
-      </div>
+      <label class="f"><span>Jawatan / unit</span><input class="in" id="unit" placeholder="cth: PPP U29, ETD" value="${esc(saved.unit||'')}"></label>
       <div class="grid2">
         <label class="f"><span>No WhatsApp <i>*</i></span><input class="in" id="telefon" inputmode="tel" autocomplete="tel" placeholder="012-345 6789" value="${esc(saved.telefon||'')}"></label>
         <label class="f"><span>Emel (untuk salinan)</span><input class="in" id="emel" type="email" autocomplete="email" placeholder="nama@moh.gov.my" value="${esc(saved.emel||'')}"></label>
@@ -1098,14 +1095,14 @@ function refreshSummary(){
 async function submitBorang(){
   const btn = $('#hantar');
   const data = {
-    nama: $('#nama').value, noStaf: $('#noStaf').value, unit: $('#unit').value,
+    nama: $('#nama').value, unit: $('#unit').value,
     telefon: $('#telefon').value, emel: $('#emel').value,
     tujuan: F.tujuan, butiran: $('#butiran').value, tarikh: F.date, masa: F.slot, jumpa: F.jumpa
   };
   busy(btn, true, 'Menghantar…');
   try {
     const r = await call('submitRequest', data);
-    try { localStorage.setItem('s7t_me', JSON.stringify({nama:data.nama,noStaf:data.noStaf,unit:data.unit,telefon:data.telefon,emel:data.emel})); localStorage.setItem('s7t_last', r.id); } catch(e){}
+    try { localStorage.setItem('s7t_me', JSON.stringify({nama:data.nama,unit:data.unit,telefon:data.telefon,emel:data.emel})); localStorage.setItem('s7t_last', r.id); } catch(e){}
     viewTiket(r, data);
   } catch(e){
     busy(btn, false); toast(e.message, true);
@@ -1606,7 +1603,6 @@ function openDecide(id){
         <dt>ID</dt><dd class="mono">${esc(r.id)}</dd>
         <dt>Unit</dt><dd>${esc(r.unit || '—')}</dd>
         <dt>Bersama</dt><dd><b>${esc(jw(r))}</b></dd>
-        <dt>No staf</dt><dd>${esc(r.noStaf || '—')}</dd>
         <dt>Telefon</dt><dd><a href="tel:+${esc(r.telefon)}" style="color:var(--ink)">+${esc(r.telefon)}</a></dd>
         <dt>Emel</dt><dd>${esc(r.emel || '—')}</dd>
         <dt>Tujuan</dt><dd>${esc(r.tujuan)}</dd>
