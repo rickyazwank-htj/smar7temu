@@ -1224,11 +1224,12 @@ function applyKetua(d, silent){
       const baru = pendR.filter(r => !K.pendIds.has(r.id));
       if(baru.length){
         toast('🔔 Permohonan baharu: ' + baru.map(r => r.nama).slice(0, 2).join(', ') + (baru.length > 2 ? ' +' + (baru.length - 2) : '')); dingDong();
-        baru.slice(0, 3).forEach(r => showNoti('Permohonan temujanji baharu', r.nama + ' · ' + r.tujuan + '\n' + r.effDate.split('-').reverse().join('/') + ', ' + r.effTime, 'mohon-' + r.id));
+        if(!OS.on) baru.slice(0, 3).forEach(r => showNoti('Permohonan temujanji baharu', r.nama + ' · ' + r.tujuan + '\n' + r.effDate.split('-').reverse().join('/') + ', ' + r.effTime, 'mohon-' + r.id));
       }
     }
     K.pendIds = new Set(pendR.map(r => r.id)); K.ver = d.versi || K.ver;
     K.lastPending = pend; K.data = d;
+    if(d.onesignal && lsGet('s7t_os') && !K.osTried){ K.osTried = true; osLoad(d.onesignal); }
     document.title = (pend ? '(' + pend + ') ' : '') + 'Papan Unit · SMAR7Temu';
     const typing = document.activeElement && ['q','st'].indexOf(document.activeElement.id) >= 0;
     if(!silent || (!$('#scrim').classList.contains('on') && !typing)) { renderKetua(); if(silent) noAnimate(app); }
@@ -1874,6 +1875,20 @@ function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null
 function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
 function notiOk(){ return 'Notification' in window && Notification.permission === 'granted'; }
 function notiCard(){
+  const osId = K.data && K.data.onesignal;
+  if(osId){
+    if(OS.on || lsGet('s7t_os')) return `<div class="ntest"><button class="lnk" onclick="ujiNoti()">🔔 Uji bunyi & noti</button> · <button class="lnk" onclick="ujiPushBtn()">📲 Uji push</button></div>`;
+    const ios = /iphone|ipad/i.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const iosNeedInstall = ios && !standalone;
+    return `<div class="card ncard" id="ncard">
+    <div class="nci">📲</div>
+    <div class="nct"><b>Hidupkan noti push</b>
+      <span>${iosNeedInstall ? 'iPhone: tekan Kongsi → <b>Add to Home Screen</b>, buka SMAR7Temu dari skrin utama, kemudian tekan Hidupkan push.' : 'Telefon berbunyi setiap kali ada permohonan baharu, walaupun app ditutup.'}</span></div>
+    <div class="ncb">
+      ${iosNeedInstall ? '' : `<button class="btn terra sm" id="osbtn" onclick="osSubscribe()">Hidupkan push</button>`}
+      <button class="btn ghost sm" onclick="ujiNoti()">Uji bunyi</button>
+    </div></div>`;
+  }
   const ntfy = K.data && K.data.ntfy;
   const ntfyLink = ntfy ? (/android/i.test(navigator.userAgent) ? 'ntfy://ntfy.sh/' + encodeURIComponent(ntfy) : 'https://ntfy.sh/' + encodeURIComponent(ntfy)) : '';
   if(notiOk() && (!ntfy || lsGet('s7t_ntfy_ok'))) return `<div class="ntest"><button class="lnk" onclick="ujiNoti()">🔔 Uji bunyi & noti</button></div>`;
@@ -1888,6 +1903,62 @@ function notiCard(){
       <button class="btn ghost sm" onclick="ujiNoti()">Uji bunyi & noti</button>
       ${notiOk() ? `<button class="btn ghost sm" onclick="lsSet('s7t_ntfy_ok','1');document.getElementById('ncard').remove()">Tutup</button>` : ''}
     </div></div>`;
+}
+/* ---------- OneSignal push (noti walaupun app ditutup) ---------- */
+const OS = { ready: null, on: false };
+function osLoad(appId){
+  if(!appId) return Promise.resolve(false);
+  if(OS.ready) return OS.ready;
+  OS.ready = new Promise(res => {
+    let done = false; const fin = v => { if(!done){ done = true; res(v); } };
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async OneSignal => {
+      try {
+        const base = location.pathname.replace(/[^/]*$/, ''); // cth /smar7temu/
+        await OneSignal.init({ appId, serviceWorkerPath: base.slice(1) + 'sw.js', serviceWorkerParam: { scope: base },
+          notifyButton: { enable: false }, promptOptions: { autoPrompt: false }, allowLocalhostAsSecureOrigin: true });
+        window._OS = OneSignal;
+        OS.on = !!(OneSignal.User.PushSubscription.optedIn && OneSignal.Notifications.permission);
+        if(OS.on){ lsSet('s7t_os', '1'); osTag(); } else lsSet('s7t_os', '');
+        fin(true);
+      } catch(e){ console.warn('OneSignal', e); fin(false); }
+    });
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; sc.defer = true; sc.onerror = () => fin(false);
+    document.head.appendChild(sc);
+    setTimeout(() => fin(false), 20000);
+  });
+  OS.ready.then(ok => { if(!ok) OS.ready = null; });
+  return OS.ready;
+}
+async function osTag(){
+  const O = window._OS; if(!O) return;
+  const id = (lsGet('s7t_nostaf') || '').trim().toUpperCase();
+  try { if(id && O.User.externalId !== id) await O.login(id); } catch(e){}
+  try { await O.User.addTags({ staf: '1', unit: 'ppp' }); } catch(e){}
+}
+async function osSubscribe(){
+  unlockAudio();
+  const b = document.getElementById('osbtn'); if(b) busy(b, true);
+  try {
+    const ok = await osLoad(K.data && K.data.onesignal);
+    if(!ok) throw new Error('OneSignal gagal dimuatkan. Semak internet / App ID, atau tutup penyekat iklan.');
+    const O = window._OS;
+    await O.Notifications.requestPermission();
+    if(!O.Notifications.permission) throw new Error('Notifikasi tidak dibenarkan. Buka tetapan pelayar → Notifikasi → Benarkan.');
+    await O.User.PushSubscription.optIn();
+    await osTag();
+    OS.on = true; lsSet('s7t_os', '1');
+    toast('Push aktif ✓ Telefon akan berbunyi walaupun app ditutup');
+  } catch(e){ toast(e.message || 'Gagal hidupkan push', true); }
+  if(b) busy(b, false);
+  const c = document.getElementById('ncard'); if(c) c.outerHTML = notiCard();
+}
+async function ujiPushBtn(){
+  try {
+    const r = await call('ujiPush', K.token);
+    toast(r && r.ok ? 'Push dihantar. Ia patut sampai dalam beberapa saat. Cuba tutup app dan uji lagi.' : 'Push gagal: ' + (r && r.info || ''), !(r && r.ok));
+  } catch(e){ toast(/tidak sah/i.test(e.message) ? 'Code.gs LAMA – sila deploy Code.gs terbaru' : e.message, true); }
 }
 async function ujiNoti(){
   unlockAudio(); dingDong();
@@ -1907,7 +1978,7 @@ async function askNoti(){
 }
 async function showNoti(title, body, tag){
   if(!notiOk()) return;
-  const opt = { body, tag: tag || 'smar7temu', renotify: true, silent: false, requireInteraction: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', vibrate: [120, 80, 120], data: { url: './?page=ketua' } };
+  const opt = { body, tag: tag || 'smar7temu', renotify: true, silent: false, requireInteraction: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', vibrate: [120, 80, 120], data: { url: './?page=ketua', s7t: 1 } };
   try { const reg = await navigator.serviceWorker.getRegistration(); if(reg) return reg.showNotification(title, opt); } catch(e){}
   try { new Notification(title, opt); } catch(e){}
 }
